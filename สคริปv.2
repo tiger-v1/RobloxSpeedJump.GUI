@@ -1,0 +1,141 @@
+-- GUI Script by tiger-v1
+
+-- สร้างหน้าต่างหลัก
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local CloseButton = Instance.new("TextButton")
+local ToggleButton = Instance.new("TextButton")
+local SpeedBox = Instance.new("TextBox")
+local JumpBox = Instance.new("TextBox")
+local FlyButton = Instance.new("TextButton")
+local InvisButton = Instance.new("TextButton")
+
+ScreenGui.Parent = game.CoreGui
+MainFrame.Parent = ScreenGui
+MainFrame.Size = UDim2.new(0, 250, 0, 300)
+MainFrame.Position = UDim2.new(0.05, 0, 0.2, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+MainFrame.Active = true
+MainFrame.Draggable = true  -- ✅ ลากย้ายได้
+
+-- Title
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+Title.Text = "Tiger Hub GUI"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 20
+
+-- ปุ่มปิด GUI ชั่วคราว
+ToggleButton.Parent = MainFrame
+ToggleButton.Size = UDim2.new(0, 100, 0, 30)
+ToggleButton.Position = UDim2.new(0.3, 0, 0.85, 0)
+ToggleButton.Text = "Hide GUI"
+ToggleButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    -- ปุ่มเปิดใหม่
+    local ReOpen = Instance.new("TextButton")
+    ReOpen.Parent = ScreenGui
+    ReOpen.Size = UDim2.new(0, 120, 0, 40)
+    ReOpen.Position = UDim2.new(0, 20, 0, 200)
+    ReOpen.Text = "Open GUI"
+    ReOpen.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    ReOpen.TextColor3 = Color3.new(1,1,1)
+    ReOpen.MouseButton1Click:Connect(function()
+        MainFrame.Visible = true
+        ReOpen:Destroy()
+    end)
+end)
+
+-- Speed Box
+SpeedBox.Parent = MainFrame
+SpeedBox.Size = UDim2.new(0, 200, 0, 30)
+SpeedBox.Position = UDim2.new(0.1, 0, 0.2, 0)
+SpeedBox.PlaceholderText = "ใส่ค่า Speed"
+SpeedBox.Text = ""
+SpeedBox.FocusLost:Connect(function()
+    local val = tonumber(SpeedBox.Text)
+    if val then
+        game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = val
+    end
+end)
+
+-- Jump Box
+JumpBox.Parent = MainFrame
+JumpBox.Size = UDim2.new(0, 200, 0, 30)
+JumpBox.Position = UDim2.new(0.1, 0, 0.3, 0)
+JumpBox.PlaceholderText = "ใส่ค่า JumpPower"
+JumpBox.Text = ""
+JumpBox.FocusLost:Connect(function()
+    local val = tonumber(JumpBox.Text)
+    if val then
+        game.Players.LocalPlayer.Character.Humanoid.JumpPower = val
+    end
+end)
+
+-- Fly Button
+local flying = false
+FlyButton.Parent = MainFrame
+FlyButton.Size = UDim2.new(0, 200, 0, 30)
+FlyButton.Position = UDim2.new(0.1, 0, 0.5, 0)
+FlyButton.Text = "Fly: OFF"
+FlyButton.MouseButton1Click:Connect(function()
+    flying = not flying
+    if flying then
+        FlyButton.Text = "Fly: ON"
+        local player = game.Players.LocalPlayer
+        local char = player.Character
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        local root = char:FindFirstChild("HumanoidRootPart")
+        local bv = Instance.new("BodyVelocity", root)
+        bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        bv.Velocity = Vector3.new(0,0,0)
+
+        game:GetService("RunService").RenderStepped:Connect(function()
+            if flying then
+                local move = Vector3.new(0,0,0)
+                if game.UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + root.CFrame.LookVector end
+                if game.UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - root.CFrame.LookVector end
+                if game.UserInputService:IsKeyDown(Enum.KeyCode.A) then move = move - root.CFrame.RightVector end
+                if game.UserInputService:IsKeyDown(Enum.KeyCode.D) then move = move + root.CFrame.RightVector end
+                if game.UserInputService:IsKeyDown(Enum.KeyCode.Space) then move = move + Vector3.new(0,1,0) end
+                if game.UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then move = move - Vector3.new(0,1,0) end
+                bv.Velocity = move * 50
+            else
+                bv:Destroy()
+            end
+        end)
+    else
+        FlyButton.Text = "Fly: OFF"
+    end
+end)
+
+-- Invisible Button
+local invisible = false
+InvisButton.Parent = MainFrame
+InvisButton.Size = UDim2.new(0, 200, 0, 30)
+InvisButton.Position = UDim2.new(0.1, 0, 0.6, 0)
+InvisButton.Text = "Invisible: OFF"
+InvisButton.MouseButton1Click:Connect(function()
+    invisible = not invisible
+    local player = game.Players.LocalPlayer
+    if invisible then
+        InvisButton.Text = "Invisible: ON"
+        for _, part in pairs(player.Character:GetDescendants()) do
+            if part:IsA("BasePart") or part:IsA("Decal") then
+                part.Transparency = 1
+                if part:IsA("BasePart") then part.CanCollide = false end
+            end
+        end
+    else
+        InvisButton.Text = "Invisible: OFF"
+        for _, part in pairs(player.Character:GetDescendants()) do
+            if part:IsA("BasePart") or part:IsA("Decal") then
+                part.Transparency = 0
+                if part:IsA("BasePart") then part.CanCollide = true end
+            end
+        end
+    end
+end)
